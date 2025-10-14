@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Madlibs Game</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function MadlibForm(props) {
+      const [formData, setFormData] = useState({
+        noun: '',
+        noun2: '',
+        adjective: '',
+        color: ''
+      });
+
+      const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => {
+          return {
+            ...prev,
+            [name]: value
+          };
+        });
+      };
+
+      const handleSubmit = () => {
+        const allFilled = Object.values(formData).every((val) => val.trim() !== '');
+        if (allFilled) {
+          props.onSubmit(formData);
+        }
+      };
+
+      const isFormComplete = Object.values(formData).every((val) => val.trim() !== '');
+
+      return (
+        <div className="max-w-md mx-auto mt-8 p-6 bg-white rounded-lg shadow-lg">
+          <h1 className="text-4xl font-bold text-center mb-6">Madlibs!</h1>
+          
+          <div className="space-y-4">
+            <div>
+              <input
+                type="text"
+                name="noun"
+                value={formData.noun}
+                onChange={handleChange}
+                placeholder="noun"
+                className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            
+            <div>
+              <input
+                type="text"
+                name="noun2"
+                value={formData.noun2}
+                onChange={handleChange}
+                placeholder="noun 2"
+                className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            
+            <div>
+              <input
+                type="text"
+                name="adjective"
+                value={formData.adjective}
+                onChange={handleChange}
+                placeholder="adjective"
+                className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            
+            <div>
+              <input
+                type="text"
+                name="color"
+                value={formData.color}
+                onChange={handleChange}
+                placeholder="color"
+                className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            
+            <button
+              onClick={handleSubmit}
+              disabled={!isFormComplete}
+              className={isFormComplete ? 'w-full py-2 px-4 rounded font-semibold transition-colors bg-blue-500 hover:bg-blue-600 text-white cursor-pointer' : 'w-full py-2 px-4 rounded font-semibold transition-colors bg-gray-300 text-gray-500 cursor-not-allowed'}
+            >
+              Get Story
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    function MadlibStory(props) {
+      return (
+        <div className="max-w-2xl mx-auto mt-8 p-6 bg-white rounded-lg shadow-lg">
+          <h1 className="text-4xl font-bold text-center mb-6">Your Madlib Story</h1>
+          
+          <div className="text-lg leading-relaxed mb-6 p-4 bg-gray-50 rounded">
+            <p>
+              Once upon a time, there was a <span className="font-bold text-blue-600">{props.words.adjective}</span> programmer
+              who loved to code. One day, they decided to build a <span className="font-bold text-blue-600">{props.words.noun}</span>.
+              They worked day and night, fueled by <span className="font-bold text-blue-600">{props.words.color}</span> energy drinks.
+              Finally, after many hours, they created the most amazing <span className="font-bold text-blue-600">{props.words.noun2}</span> the
+              world had ever seen!
+            </p>
+          </div>
+          
+          <button
+            onClick={props.onRestart}
+            className="w-full py-2 px-4 bg-green-500 hover:bg-green-600 text-white rounded font-semibold transition-colors"
+          >
+            Restart
+          </button>
+        </div>
+      );
+    }
+
+    function Madlib() {
+      const [submittedWords, setSubmittedWords] = useState(null);
+
+      const handleFormSubmit = (words) => {
+        setSubmittedWords(words);
+      };
+
+      const handleRestart = () => {
+        setSubmittedWords(null);
+      };
+
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-purple-400 via-pink-400 to-red-400 py-8">
+          {submittedWords ? (
+            <MadlibStory words={submittedWords} onRestart={handleRestart} />
+          ) : (
+            <MadlibForm onSubmit={handleFormSubmit} />
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<Madlib />);
+  </script>
+</body>
+</html>
